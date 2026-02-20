@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>GAMEHUB 2000 ULTRA</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+margin:0;
+font-family: "Trebuchet MS", sans-serif;
+background: radial-gradient(circle at top, #111133, #000000);
+color: cyan;
+text-align:center;
+overflow-x:hidden;
+}
+
+/* Glitter background */
+body::before {
+content:"";
+position:fixed;
+width:100%;
+height:100%;
+background-image:url("https://www.transparenttextures.com/patterns/stardust.png");
+opacity:0.3;
+z-index:-1;
+}
+
+/* Chrome Header */
+header {
+font-size:42px;
+padding:20px;
+background: linear-gradient(to right, silver, white, silver);
+color:black;
+text-shadow: 2px 2px hotpink;
+border-bottom:4px solid cyan;
+}
+
+/* Neon Nav */
+nav {
+background:black;
+padding:15px;
+border-bottom:2px solid hotpink;
+}
+
+nav button {
+background: linear-gradient(to bottom, #ff00cc, #9900ff);
+border:none;
+padding:10px 20px;
+margin:10px;
+color:white;
+font-weight:bold;
+cursor:pointer;
+border-radius:20px;
+}
+
+nav button:hover {
+box-shadow:0 0 20px cyan;
+}
+
+canvas {
+background:black;
+border:5px solid hotpink;
+box-shadow:0 0 25px cyan;
+margin-top:20px;
+}
+
+#gameList {
+display:grid;
+grid-template-columns:repeat(auto-fill, minmax(120px,1fr));
+gap:10px;
+padding:20px;
+}
+
+.gameBtn {
+background: linear-gradient(to bottom, silver, white);
+border:none;
+padding:10px;
+font-weight:bold;
+cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<header>💿 GAMEHUB 2000 ULTRA ✨</header>
+
+<nav>
+<button onclick="loadRandomGame()">🎮 Random Game</button>
+<button onclick="twoPlayerMode()">👥 2 Player Mode</button>
+</nav>
+
+<div id="gameList"></div>
+
+<canvas id="gameCanvas" width="500" height="500"></canvas>
+<h2 id="score">Score: 0</h2>
+
+<script>
+let canvas = document.getElementById("gameCanvas");
+let ctx = canvas.getContext("2d");
+
+let player = {x:250,y:450,size:30};
+let player2 = null;
+let enemies = [];
+let score = 0;
+let speed = 3;
+let gameInterval;
+
+/* Generate 100 games */
+let gameList = document.getElementById("gameList");
+for(let i=1;i<=100;i++){
+let btn=document.createElement("button");
+btn.innerText="Game "+i;
+btn.className="gameBtn";
+btn.onclick=()=>startGame(i);
+gameList.appendChild(btn);
+}
+
+document.addEventListener("keydown",function(e){
+if(e.key==="ArrowLeft") player.x-=15;
+if(e.key==="ArrowRight") player.x+=15;
+if(player2){
+if(e.key==="a") player2.x-=15;
+if(e.key==="d") player2.x+=15;
+}
+});
+
+function startGame(gameNum){
+clearInterval(gameInterval);
+enemies=[];
+score=0;
+speed = 2 + (gameNum * 0.05);
+gameInterval=setInterval(updateGame,20);
+}
+
+function loadRandomGame(){
+let rand=Math.floor(Math.random()*100)+1;
+startGame(rand);
+}
+
+function twoPlayerMode(){
+player2={x:100,y:450,size:30};
+}
+
+function spawnEnemy(){
+let x=Math.random()*470;
+enemies.push({x:x,y:0,size:30});
+}
+
+function drawPlayers(){
+ctx.fillStyle="cyan";
+ctx.fillRect(player.x,player.y,player.size,player.size);
+if(player2){
+ctx.fillStyle="hotpink";
+ctx.fillRect(player2.x,player2.y,player2.size,player2.size);
+}
+}
+
+function drawEnemies(){
+ctx.fillStyle="lime";
+enemies.forEach(e=>{
+ctx.fillRect(e.x,e.y,e.size,e.size);
+e.y+=speed;
+});
+}
+
+function detectCollision(){
+enemies.forEach(e=>{
+if(player.x<e.x+e.size && player.x+player.size>e.x &&
+player.y<e.y+e.size && player.y+player.size>e.y){
+alert("Game Over! Score: "+score);
+clearInterval(gameInterval);
+}
+if(player2){
+if(player2.x<e.x+e.size && player2.x+player2.size>e.x &&
+player2.y<e.y+e.size && player2.y+player2.size>e.y){
+alert("Player 2 Lost! Score: "+score);
+clearInterval(gameInterval);
+}
+}
+});
+}
+
+function updateGame(){
+ctx.clearRect(0,0,500,500);
+drawPlayers();
+drawEnemies();
+detectCollision();
+score++;
+document.getElementById("score").innerText="Score: "+score;
+}
+
+setInterval(spawnEnemy,1000);
+</script>
+
+</body>
+</html>
